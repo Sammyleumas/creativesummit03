@@ -1,0 +1,6 @@
+{
+  "name": "Creatives Summit 3.0",
+  "description": "The Creatives Business — Two days of practical learning, creative opportunities, meaningful connections, and innovation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
