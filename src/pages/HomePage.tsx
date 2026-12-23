@@ -17,10 +17,12 @@ import {
   InlineInterestCard,
   SummitPassCard,
 } from '../components/SummitSections';
-import { EditionArchiveVisual, TrackVisualPlate } from '../components/TrackArtwork';
+import { TrackVisualPlate } from '../components/TrackArtwork';
 import {
   HOME_HERO_SLIDES,
   LEARNING_TRACKS,
+  SUMMIT_1_GALLERY,
+  SUMMIT_2_GALLERY,
   SUMMIT_BRAND,
   VOLUNTEER_TEAMS,
 } from '../data/summit';
@@ -153,7 +155,7 @@ export function HomePage({ onOpenInterest }: HomePageProps) {
               { value: 2, label: 'Summit Days', sub: 'Workshops + Main Summit' },
               { value: 7, label: 'Learning Tracks', sub: '5 Digital · 2 Non-Digital' },
               { value: 4, label: 'Volunteer Teams', sub: 'Open for applications' },
-              { value: 3, label: 'Editions', sub: '1.0 · 2.0 · 3.0 Upcoming' },
+              { value: 2, label: 'Past Editions', sub: '1.0 · 2.0 Archive' },
             ].map((item) => (
               <StaggerItem key={item.label} className="rounded-[1.5rem] bg-[#F5F7FC] p-6 sm:p-7">
                 <p className="font-display text-4xl sm:text-5xl font-bold text-[#000E7A]">
@@ -306,28 +308,90 @@ export function HomePage({ onOpenInterest }: HomePageProps) {
             </Reveal>
           </div>
 
-          <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {(
-              [
-                { edition: '1.0', title: 'Creative Summit 1.0', desc: 'Archive frames prepared for official edition photography.' },
-                { edition: '2.0', title: 'Creative Summit 2.0', desc: 'Documenting community growth, workshops, and creative energy.' },
-                { edition: '3.0', title: 'Creative Summit 3.0', desc: 'The Next Creative Level — Event Date: Coming Soon.' },
-              ] as const
-            ).map((item) => (
-              <StaggerItem key={item.edition}>
-                <Link to={`/editions?edition=${item.edition}`} className="group block">
-                  <div className="overflow-hidden rounded-[1.5rem]">
-                    <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                      <EditionArchiveVisual edition={item.edition} plateNumber="Archive" />
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl">
+            <StaggerItem>
+              <Link to="/editions?edition=1.0" className="group block">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-[#000E7A] p-3">
+                  <div className="grid h-full grid-cols-12 gap-2">
+                    <div className="col-span-7 h-full overflow-hidden rounded-2xl -rotate-1 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.03]">
+                      <img
+                        src={SUMMIT_1_GALLERY[1].src}
+                        alt={SUMMIT_1_GALLERY[1].alt}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="col-span-5 flex flex-col gap-2">
+                      <div className="h-1/2 overflow-hidden rounded-2xl rotate-2 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.04]">
+                        <img
+                          src={SUMMIT_1_GALLERY[2].src}
+                          alt={SUMMIT_1_GALLERY[2].alt}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="h-1/2 overflow-hidden rounded-2xl -rotate-2 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.04]">
+                        <img
+                          src={SUMMIT_1_GALLERY[0].src}
+                          alt={SUMMIT_1_GALLERY[0].alt}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
                     </div>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-bold text-[#000E7A] group-hover:text-[#005AC6] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[14px] text-[#4A5578]">{item.desc}</p>
-                </Link>
-              </StaggerItem>
-            ))}
+                  <span className="absolute left-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-[#000E7A]/88 backdrop-blur-[4px] px-3 py-1 text-[11px] font-semibold text-[#FFDF00]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FFDF00]" />
+                    <span>14 Real Photos</span>
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-xl font-bold text-[#000E7A] group-hover:text-[#005AC6] transition-colors">
+                  Creative Summit 1.0
+                </h3>
+                <p className="mt-1 text-[14px] text-[#4A5578]">
+                  FUW Designers Hangout — explore the interactive 3D slides.
+                </p>
+              </Link>
+            </StaggerItem>
+
+            <StaggerItem>
+              <Link to="/editions?edition=2.0" className="group block">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-[#000E7A] p-3">
+                  <div className="grid h-full grid-cols-12 gap-2">
+                    <div className="col-span-7 h-full overflow-hidden rounded-2xl rotate-1 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.03]">
+                      <img
+                        src={SUMMIT_2_GALLERY[1].src}
+                        alt={SUMMIT_2_GALLERY[1].alt}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="col-span-5 flex flex-col gap-2">
+                      <div className="h-1/2 overflow-hidden rounded-2xl -rotate-2 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.04]">
+                        <img
+                          src={SUMMIT_2_GALLERY[3].src}
+                          alt={SUMMIT_2_GALLERY[3].alt}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="h-1/2 overflow-hidden rounded-2xl rotate-2 transition-transform duration-500 ease-out group-hover:rotate-0 group-hover:scale-[1.04]">
+                        <img
+                          src={SUMMIT_2_GALLERY[0].src}
+                          alt={SUMMIT_2_GALLERY[0].alt}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <span className="absolute left-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-[#000E7A]/88 backdrop-blur-[4px] px-3 py-1 text-[11px] font-semibold text-[#FFDF00]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FFDF00]" />
+                    <span>15 Real Photos</span>
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-xl font-bold text-[#000E7A] group-hover:text-[#005AC6] transition-colors">
+                  Creative Summit 2.0
+                </h3>
+                <p className="mt-1 text-[14px] text-[#4A5578]">
+                  Imagination to Execution — explore the 3D slides &amp; grid gallery.
+                </p>
+              </Link>
+            </StaggerItem>
           </StaggerGroup>
         </div>
       </section>

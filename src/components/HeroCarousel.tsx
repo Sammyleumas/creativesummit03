@@ -6,6 +6,7 @@ export interface CarouselSlide {
   id: string;
   image: string;
   alt: string;
+  objectPosition?: string;
   kicker: string;
   headline: string;
   subheadline?: string;
@@ -76,7 +77,7 @@ export function HeroCarousel({
                 onError={() =>
                   setFailedImages((prev) => ({ ...prev, [activeSlide.id]: true }))
                 }
-                className="h-full w-full object-cover object-center"
+                className={`h-full w-full object-cover ${activeSlide.objectPosition || 'object-center'}`}
               />
             ) : (
               <div className="h-full w-full bg-gradient-to-br from-[#000E7A] via-[#00319E] to-[#005AC6]" />

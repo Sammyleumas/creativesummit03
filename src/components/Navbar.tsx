@@ -63,7 +63,6 @@ const DRAWER_MENU: MenuEntry[] = [
     children: [
       { prefix: '1.0', label: 'Creative Summit 1.0', to: '/editions?edition=1.0' },
       { prefix: '2.0', label: 'Creative Summit 2.0', to: '/editions?edition=2.0' },
-      { prefix: '3.0', label: 'Creative Summit 3.0', to: '/editions?edition=3.0' },
     ],
   },
   {

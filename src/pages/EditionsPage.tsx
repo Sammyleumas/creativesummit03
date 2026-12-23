@@ -1,62 +1,31 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { EditionOneCollage } from '../components/EditionOneCollage';
 import { EASE_OUT_EXPO, LineReveal, PageTransition, TextReveal } from '../components/motion';
-import { EditionArchiveVisual } from '../components/TrackArtwork';
-import { EDITION_ARCHIVE_PLATES } from '../data/summit';
+import { SUMMIT_1_GALLERY, SUMMIT_2_GALLERY } from '../data/summit';
 
-type EditionFilter = 'All' | '1.0' | '2.0' | '3.0';
+type EditionFilter = 'All' | '1.0' | '2.0';
 
 export function EditionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialParam = searchParams.get('edition');
   const validInitial: EditionFilter =
-    initialParam === '1.0' || initialParam === '2.0' || initialParam === '3.0'
-      ? initialParam
-      : 'All';
+    initialParam === '1.0' || initialParam === '2.0' ? initialParam : 'All';
 
   const [filter, setFilter] = useState<EditionFilter>(validInitial);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const visiblePlates = useMemo(
-    () =>
-      filter === 'All'
-        ? EDITION_ARCHIVE_PLATES
-        : EDITION_ARCHIVE_PLATES.filter((p) => p.edition === filter),
-    [filter],
-  );
+  const showSummitOne = filter === 'All' || filter === '1.0';
+  const showSummitTwo = filter === 'All' || filter === '2.0';
 
   const handleFilterChange = (next: EditionFilter) => {
     setFilter(next);
-    setLightboxIndex(null);
     if (next === 'All') {
       setSearchParams({}, { replace: true });
     } else {
       setSearchParams({ edition: next }, { replace: true });
     }
   };
-
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxIndex(null);
-      if (e.key === 'ArrowRight') {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % visiblePlates.length,
-        );
-      }
-      if (e.key === 'ArrowLeft') {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev - 1 + visiblePlates.length) % visiblePlates.length,
-        );
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxIndex, visiblePlates.length]);
-
-  const activePlate = lightboxIndex !== null ? visiblePlates[lightboxIndex] : null;
 
   return (
     <PageTransition>
@@ -65,7 +34,7 @@ export function EditionsPage() {
           <LineReveal immediate>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-semibold tracking-wide text-[#FFDF00]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FFDF00]" />
-              <span>Photographic Archive · Editions 1.0, 2.0 &amp; 3.0</span>
+              <span>Photographic Archive · Editions 1.0 &amp; 2.0</span>
             </span>
           </LineReveal>
           <TextReveal
@@ -77,8 +46,8 @@ export function EditionsPage() {
           </TextReveal>
           <LineReveal immediate delay={0.14}>
             <p className="mt-5 max-w-2xl text-[18px] sm:text-[20px] leading-relaxed text-white/90">
-              Preview frames prepared for the official Creative Summit archive. Each card will be
-              replaced with verified event photographs as they are uploaded.
+              Explore official photographs from Creative Summit 1.0 (FUW Designers Hangout) and
+              Creative Summit 2.0 (Imagination to Execution) in 3D slides or grid view.
             </p>
           </LineReveal>
         </div>
@@ -92,7 +61,7 @@ export function EditionsPage() {
               aria-label="Filter gallery by edition"
               className="inline-flex items-center rounded-full bg-white p-1.5 self-start overflow-x-auto max-w-full shadow-[0_8px_24px_-14px_rgba(0,14,122,0.16)]"
             >
-              {(['All', '1.0', '2.0', '3.0'] as EditionFilter[]).map((ed) => {
+              {(['All', '1.0', '2.0'] as EditionFilter[]).map((ed) => {
                 const active = filter === ed;
                 return (
                   <button
@@ -126,166 +95,65 @@ export function EditionsPage() {
                 );
               })}
             </div>
-            <p className="text-[14px] font-medium text-[#3A4465]">
-              Select any frame to inspect inside the lightbox viewer
-            </p>
           </div>
 
-          <motion.div
-            layout
-            className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"
-          >
-            <AnimatePresence mode="popLayout">
-              {visiblePlates.map((plate, index) => (
-                <motion.button
-                  key={plate.id}
-                  layout
-                  type="button"
-                  onClick={() => setLightboxIndex(index)}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-                  className="group text-left rounded-[1.75rem] bg-white overflow-hidden shadow-[0_14px_40px_-24px_rgba(0,14,122,0.14)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#005AC6]"
-                >
-                  <div className="overflow-hidden">
-                    <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                      <EditionArchiveVisual
-                        edition={plate.edition}
-                        plateNumber={plate.plateNumber}
-                      />
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center rounded-full bg-[#EEF2FA] px-3 py-1 text-[12px] font-semibold text-[#005AC6]">
-                        Summit {plate.edition} · {plate.category}
-                      </span>
-                      <span className="font-mono text-[12px] text-[#3A4465]">
-                        {plate.plateNumber}
-                      </span>
-                    </div>
-                    <h2 className="mt-3 font-display text-xl font-bold text-[#000E7A] group-hover:text-[#005AC6] transition-colors">
-                      {plate.title}
-                    </h2>
-                    <p className="mt-1 text-[14px] text-[#3A4465]">{plate.statusLabel}</p>
-                  </div>
-                </motion.button>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Lightbox Modal */}
-      <AnimatePresence>
-        {activePlate && lightboxIndex !== null && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Gallery lightbox: ${activePlate.title}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#00084A]/92 p-4 sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxIndex(null)}
-              aria-label="Close lightbox"
-              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/22 cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex(
-                  (lightboxIndex - 1 + visiblePlates.length) % visiblePlates.length,
-                );
-              }}
-              aria-label="Previous image"
-              className="hidden sm:inline-flex absolute left-6 h-12 w-12 items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/22 cursor-pointer"
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </button>
-
-            <motion.div
-              key={activePlate.id}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl rounded-[2rem] bg-white overflow-hidden shadow-[0_28px_72px_-20px_rgba(0,0,0,0.45)]"
-            >
-              <EditionArchiveVisual
-                edition={activePlate.edition}
-                plateNumber={activePlate.plateNumber}
-              />
-              <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          {/* Creative Summit 2.0 — 15 Real Photographs */}
+          {showSummitTwo && (
+            <div className="mt-12">
+              <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-[#EEF2FA] px-3 py-1 text-[12px] font-semibold text-[#005AC6]">
-                    Creative Summit {activePlate.edition} · {activePlate.category}
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#005AC6]/10 px-3.5 py-1 text-[12px] font-semibold text-[#005AC6]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#005AC6]" />
+                    <span>Real Event Photography · 15 Moments</span>
                   </span>
-                  <h3 className="mt-3 font-display text-2xl font-bold text-[#000E7A]">
-                    {activePlate.title}
-                  </h3>
-                  <p className="mt-2 text-[15px] text-[#3A4465] max-w-lg">
-                    {activePlate.caption}
+                  <h2 className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-tight text-[#000E7A]">
+                    Creative Summit 2.0 — Imagination to Execution
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-[15px] sm:text-[16px] text-[#3A4465]">
+                    Sat. 4th July, 2026 · MPH 3 FUW. Convened by Ignatius Miracle with speakers
+                    Francisco Ezemma, Yusuf Nengyin, Enoch Adepeju, and Femi Abiola.
                   </p>
                 </div>
+              </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-[13px] font-medium text-[#3A4465] tabular-nums">
-                    {String(lightboxIndex + 1).padStart(2, '0')} /{' '}
-                    {String(visiblePlates.length).padStart(2, '0')}
+              <EditionOneCollage
+                photos={SUMMIT_2_GALLERY}
+                editionLabel="Creative Summit 2.0"
+                instanceId="cs2"
+                defaultActiveIndex={1}
+              />
+            </div>
+          )}
+
+          {/* Creative Summit 1.0 — 14 Real Photographs */}
+          {showSummitOne && (
+            <div className={showSummitTwo ? 'mt-24' : 'mt-12'}>
+              <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#005AC6]/10 px-3.5 py-1 text-[12px] font-semibold text-[#005AC6]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#005AC6]" />
+                    <span>Real Event Photography · 14 Moments</span>
                   </span>
-                  <div className="flex sm:hidden items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightboxIndex(
-                          (lightboxIndex - 1 + visiblePlates.length) % visiblePlates.length,
-                        )
-                      }
-                      aria-label="Previous"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F7FC] text-[#000E7A]"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightboxIndex((lightboxIndex + 1) % visiblePlates.length)
-                      }
-                      aria-label="Next"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F7FC] text-[#000E7A]"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </div>
+                  <h2 className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold tracking-tight text-[#000E7A]">
+                    Creative Summit 1.0 — FUW Designers Hangout
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-[15px] sm:text-[16px] text-[#3A4465]">
+                    Sat. 24th Jan, 2026 · FUW Basketball Court. Hosted by Ignatius Miracle alongside
+                    guest speakers Adejo Godswill, Egahi Divine, and Adepeju Adeyemi.
+                  </p>
                 </div>
               </div>
-            </motion.div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex((lightboxIndex + 1) % visiblePlates.length);
-              }}
-              aria-label="Next image"
-              className="hidden sm:inline-flex absolute right-6 h-12 w-12 items-center justify-center rounded-full bg-white/12 text-white hover:bg-white/22 cursor-pointer"
-            >
-              <ChevronRight className="h-6 w-6" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <EditionOneCollage
+                photos={SUMMIT_1_GALLERY}
+                editionLabel="Creative Summit 1.0"
+                instanceId="cs1"
+                defaultActiveIndex={1}
+              />
+            </div>
+          )}
+        </div>
+      </section>
     </PageTransition>
   );
 }
